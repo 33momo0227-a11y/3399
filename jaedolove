@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>叁叽星球 - 七夕特别活动</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ffd1dc, #ffb6c1);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #8a3a6a;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .page {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(182, 102, 144, 0.2);
+            margin-bottom: 20px;
+            display: none;
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+        }
+        
+        .active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .sticky-note {
+            background: #fff9c9;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.1);
+            margin: 20px 0;
+            position: relative;
+            transform: rotate(-1deg);
+            border-left: 5px solid #ff9ebb;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #d64d7e;
+            font-weight: 600;
+            font-size: 28px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        p {
+            line-height: 1.6;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 2px dashed #ff9ebb;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.7);
+            font-size: 16px;
+            resize: none;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            background: linear-gradient(to right, #ff9ebb, #d64d7e);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 50px;
+            font-size: 18px;
+            cursor: pointer;
+            display: block;
+            margin: 0 auto;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(214, 77, 126, 0.3);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(214, 77, 126, 0.4);
+        }
+        
+        .decoration {
+            position: absolute;
+            z-index: -1;
+            opacity: 0.6;
+        }
+        
+        .heart {
+            color: #ff6b9d;
+            font-size: 20px;
+        }
+        
+        .star {
+            color: #ffd166;
+            font-size: 20px;
+        }
+        
+        .watermark {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            font-size: 12px;
+            color: rgba(139, 58, 106, 0.7);
+            z-index: 100;
+        }
+        
+        .envelope {
+            width: 200px;
+            height: 150px;
+            background: #ff9ebb;
+            margin: 30px auto;
+            position: relative;
+            border-radius: 10px;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+        }
+        
+        .envelope:before {
+            content: '';
+            position: absolute;
+            top: -60px;
+            left: 0;
+            border-left: 100px solid #ff7ea5;
+            border-right: 100px solid #ff7ea5;
+            border-bottom: 60px solid transparent;
+            border-top: 60px solid #ff7ea5;
+            z-index: 2;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+        }
+        
+        .envelope.open {
+            transform: rotateX(180deg);
+        }
+        
+        .envelope-content {
+            padding: 20px;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        
+        .envelope.open + .envelope-content {
+            opacity: 1;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+        
+        .floating {
+            animation: float 5s infinite ease-in-out;
+        }
+        
+        .message-display {
+            background: #fff9c9;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.1);
+            margin: 20px 0;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-style: italic;
+            border-left: 5px solid #ff9ebb;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .dot {
+            width: 10px;
+            height: 10px;
+            background: rgba(214, 77, 126, 0.3);
+            border-radius: 50%;
+            margin: 0 5px;
+            cursor: pointer;
+        }
+        
+        .dot.active {
+            background: #d64d7e;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 页面1：欢迎页面 -->
+        <div class="page active" id="page1">
+            <div class="decoration" style="top: 10px; left: 20px;"><i class="fas fa-heart heart floating" style="animation-delay: 0s;"></i></div>
+            <div class="decoration" style="top: 40px; right: 30px;"><i class="fas fa-star star floating" style="animation-delay: 1s;"></i></div>
+            <div class="decoration" style="bottom: 60px; left: 40px;"><i class="fas fa-heart heart floating" style="animation-delay: 2s;"></i></div>
+            
+            <h1>七夕快乐</h1>
+            
+            <div class="sticky-note">
+                <p>欢迎来到叁叽星球。请留下你想传递给其他叁叽的内容，可以是一小段同人文、你想给JaeDo/同担的话，最简单的一句祝福也可以哦！</p>
+            </div>
+            
+            <button onclick="showPage(2)">开始留言</button>
+        </div>
+        
+        <!-- 页面2：留言页面 -->
+        <div class="page" id="page2">
+            <div class="decoration" style="top: 15px; right: 25px;"><i class="fas fa-star star floating" style="animation-delay: 0.5s;"></i></div>
+            <div class="decoration" style="bottom: 70px; left: 30px;"><i class="fas fa-heart heart floating" style="animation-delay: 1.5s;"></i></div>
+            
+            <h1>请留言吧</h1>
+            
+            <div class="sticky-note">
+                <p>写下你想分享的内容，其他叁叽将有机会看到你的留言哦！</p>
+            </div>
+            
+            <textarea id="userMessage" placeholder="在这里输入你的留言..."></textarea>
+            
+            <button onclick="submitMessage()">提交留言</button>
+        </div>
+        
+        <!-- 页面3：展示页面 -->
+        <div class="page" id="page3">
+            <div class="decoration" style="top: 10px; left: 25px;"><i class="fas fa-heart heart floating" style="animation-delay: 0.7s;"></i></div>
+            <div class="decoration" style="top: 50px; right: 20px;"><i class="fas fa-star star floating" style="animation-delay: 1.2s;"></i></div>
+            <div class="decoration" style="bottom: 80px; right: 40px;"><i class="fas fa-heart heart floating" style="animation-delay: 2.2s;"></i></div>
+            
+            <h1>来自叁叽的祝福</h1>
+            
+            <div class="envelope" id="envelope"></div>
+            
+            <div class="envelope-content">
+                <div class="message-display" id="randomMessage">
+                    <!-- 随机留言将显示在这里 -->
+                </div>
+                
+                <button onclick="showRandomMessage()">再看一条</button>
+                <button onclick="showPage(2)" style="margin-top: 10px; background: linear-gradient(to right, #9ee0ff, #4d89d6);">我也要留言</button>
+            </div>
+        </div>
+        
+        <div class="pagination">
+            <div class="dot active" onclick="showPage(1)"></div>
+            <div class="dot" onclick="showPage(2)"></div>
+            <div class="dot" onclick="showPage(3)"></div>
+        </div>
+    </div>
+    
+    <div class="watermark">@FM415_SIJAKZ</div>
+
+    <script>
+        // 存储用户留言
+        let messages = [];
+        
+        // 显示特定页面
+        function showPage(pageNumber) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            document.getElementById('page' + pageNumber).classList.add('active');
+            
+            // 更新导航点
+            document.querySelectorAll('.dot').forEach((dot, index) => {
+                dot.classList.remove('active');
+                if (index === pageNumber - 1) {
+                    dot.classList.add('active');
+                }
+            });
+            
+            // 如果是第三页，显示信封动画
+            if (pageNumber === 3) {
+                setTimeout(openEnvelope, 500);
+            }
+        }
+        
+        // 提交留言
+        function submitMessage() {
+            const message = document.getElementById('userMessage').value.trim();
+            
+            if (message === '') {
+                alert('请输入留言内容');
+                return;
+            }
+            
+            // 添加到留言列表
+            messages.push(message);
+            
+            // 清空输入框
+            document.getElementById('userMessage').value = '';
+            
+            // 显示成功消息
+            alert('留言成功！');
+            
+            // 转到第三页
+            showPage(3);
+        }
+        
+        // 打开信封动画
+        function openEnvelope() {
+            const envelope = document.getElementById('envelope');
+            envelope.classList.add('open');
+            
+            // 显示随机消息
+            setTimeout(showRandomMessage, 500);
+        }
+        
+        // 显示随机留言
+        function showRandomMessage() {
+            const messageDisplay = document.getElementById('randomMessage');
+            
+            if (messages.length === 0) {
+                messageDisplay.innerHTML = '还没有留言，快去留下第一条祝福吧！';
+                return;
+            }
+            
+            // 随机选择一条留言
+            const randomIndex = Math.floor(Math.random() * messages.length);
+            messageDisplay.innerHTML = '"' + messages[randomIndex] + '"';
+        }
+        
+        // 初始化一些示例留言
+        messages = [
+            "祝JaeDo七夕快乐，永远幸福！",
+            "叁叽们要一直在一起哦！",
+            "希望JaeDo永远开心，事业顺利！",
+            "在这个浪漫的节日里，想起你们的故事就觉得很温暖",
+            "愿所有同担都能找到属于自己的幸福",
+            "JaeDo要一直走花路呀！",
+            "感谢你们带来的所有感动和快乐",
+            "七夕快乐，愿天下有情人终成眷属",
+            "希望明年七夕我们还能一起为JaeDo庆祝",
+            "爱你们，就像爱七夕的星空一样永恒"
+        ];
+    </script>
+</body>
+</html>
